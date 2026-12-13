@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08192b">
+<title>لوحة المكتب</title>
+<style>
+:root{--page:#08192b;--card:#0f2740;--card2:#132f4c;--ink:#f2f6fa;--ink2:#a9bccd;--line:rgba(255,255,255,.09);--gold:#c9a227;--gold2:#e3bf55;--goldsoft:rgba(201,162,39,.14);--ok:#37c08b;--bad:#ef6b5f;--warn:#e3bf55;--radius:22px;--shadow:0 16px 34px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,'Noto Naskh Arabic',sans-serif;font-size:15px;line-height:1.7}
+#app{max-width:640px;margin:0 auto;padding:0 14px 90px}
+.topbar{display:flex;align-items:center;gap:10px;padding:18px 2px 8px}
+.topbar .brand{flex:1;min-width:0}
+.topbar h1{font-size:17px;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .sub{font-size:12.5px;color:var(--ink2)}
+.iconbtn{width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+.card h2{font-size:14px;font-weight:700;margin:0 0 10px}
+.muted{color:var(--ink2);font-size:13px}
+.center{text-align:center}
+.field{margin-top:12px}
+.field label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.field input{width:100%;border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-family:inherit;font-size:16px;background:var(--card2);color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--gold)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px 18px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#1a1405;margin-top:12px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid rgba(239,107,95,.4)}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 6px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.tabs button.on{background:var(--goldsoft);border-color:var(--gold);color:var(--gold2)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:15px;padding:8px 14px;text-align:center;font-family:inherit;cursor:pointer;min-width:72px}
+.chip b{display:block;font-size:14px}
+.chip span{font-size:11px;color:var(--ink2)}
+.chip.on{background:var(--goldsoft);border-color:var(--gold)}
+.chip.on b{color:var(--gold2)}
+.row{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.row .num{width:34px;height:34px;border-radius:11px;background:var(--goldsoft);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:0 0 auto}
+.row .info{flex:1;min-width:150px}
+.row .info b{display:block;font-size:14.5px}
+.row .info span{font-size:12.5px;color:var(--ink2)}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);border-radius:11px;padding:8px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--card2);color:var(--ink)}
+.mini.go{border-color:rgba(55,192,139,.5);color:var(--ok)}
+.mini.done{border-color:rgba(201,162,39,.5);color:var(--gold2)}
+.mini.no{border-color:rgba(239,107,95,.45);color:var(--bad)}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:7px;padding:1px 7px;border:1px solid var(--line);color:var(--ink2)}
+.badge.started{color:var(--ok);border-color:rgba(55,192,139,.4)}
+.badge.booked{color:var(--warn);border-color:rgba(201,162,39,.4)}
+.badge.no_show,.badge.cancelled{color:var(--bad);border-color:rgba(239,107,95,.35)}
+.empty{text-align:center;padding:24px 8px;color:var(--ink2);font-size:14px}
+.bottombar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--page) 55%,rgba(0,0,0,0))}
+.bottombar .inner{max-width:612px;margin:0 auto;display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px;box-shadow:var(--shadow)}
+.bottombar button{flex:1;border:0;background:transparent;color:var(--ink2);font-family:inherit;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:14px;cursor:pointer}
+.bottombar button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bottombar button.on{color:var(--gold2);background:var(--goldsoft)}
+.toast{position:fixed;inset-inline:14px;bottom:92px;max-width:600px;margin:0 auto;background:#1b3d5f;color:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 15px;font-size:14px;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:60;text-align:center}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:var(--bad);border-color:transparent}
+.skel{height:13px;border-radius:7px;background:linear-gradient(90deg,var(--card2),var(--card),var(--card2));background-size:200% 100%;animation:sk 1.2s infinite;margin:8px 0}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.two{display:flex;gap:10px}
+.two .field{flex:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+var API='https://fqbpzdgrcgoyxboxhtgc.supabase.co/rest/v1/rpc/';
+var KEY='sb_publishable_n8pU9hC6WSdpF7kr_c6mHw_Fh2TjWVV';
+var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var ST={booked:'مستني',started:'داخل',done:'خلص',no_show:'ماجاش',cancelled:'ملغي'};
+var S={token:'',tab:'list',day:'',rows:null,reqs:null,settings:null,pub:null,exists:null,conv:0,cday:'',cslots:null,msg:'',timer:null,hist:{}};
+
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function p2(n){return n<10?'0'+n:''+n;}
+function tstr(m){m=+m||0;var h=Math.floor(m/60),mm=m%60,ap=h<12?'ص':'م',hh=h%12;if(hh===0)hh=12;return hh+':'+p2(mm)+' '+ap;}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function pi(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function add(s,n){var d=pi(s);d.setDate(d.getDate()+n);return iso(d);}
+function dl(s){return DAYS[pi(s).getDay()];}
+function dn(s){var d=pi(s);return d.getDate()+'/'+(d.getMonth()+1);}
+function today(){return (S.pub&&S.pub.today)?String(S.pub.today):iso(new Date());}
+function wdays(){return String((S.settings&&S.settings.work_days)||(S.pub&&S.pub.settings&&S.pub.settings.work_days)||'6,0,1,2,3,4').split(',');}
+function isOpen(s){return wdays().indexOf(String(pi(s).getDay()))>=0;}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return v;}catch(e){return null;}}
+function toast(m,bad){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.className='toast show'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast';},3000);}
+function api(fn,body,cb){
+  var x=new XMLHttpRequest();
+  x.open('POST',API+fn,true);
+  x.setRequestHeader('apikey',KEY);
+  x.setRequestHeader('Authorization','Bearer '+KEY);
+  x.setRequestHeader('Content-Type','application/json');
+  x.timeout=20000;
+  x.onreadystatechange=function(){
+    if(x.readyState!==4)return;
+    var d=null;try{d=JSON.parse(x.responseText);}catch(e){}
+    if(x.status>=200&&x.status<300)cb(null,d);else cb(new Error('net'),d);
+  };
+  x.ontimeout=function(){cb(new Error('timeout'));};
+  x.onerror=function(){cb(new Error('net'));};
+  x.send(JSON.stringify(body||{}));
+}
+function icon(n){
+  var p={cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+         req:'<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/>',
+         set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>'};
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(p[n]||'')+'</svg>';
+}
+
+function render(){
+  var app=document.getElementById('app');
+  if(!app)return;
+  var h='';
+  if(!S.token)h=viewLogin();else h=viewPanel();
+  app.innerHTML=h;
+}
+function topbar(sub){
+  var st=S.settings||(S.pub&&S.pub.settings)||{};
+  var h='<div class="topbar"><div class="brand"><h1>'+esc(st.office_name||'لوحة المكتب')+'</h1><div class="sub">'+esc(st.lawyer_name||'إدارة المواعيد')+(st.speciality?' · '+esc(st.speciality):'')+'</div></div>';
+  if(S.token)h+='<button class="iconbtn" data-act="logout" aria-label="خروج">⎋</button>';
+  h+='</div>';
+  if(sub)h+='<div class="muted" style="margin:0 2px 6px">'+esc(sub)+'</div>';
+  return h;
+}
+function viewLogin(){
+  var h=topbar('دخول المكتب');
+  h+='<div class="card">';
+  if(S.exists===false){
+    h+='<h2>أول تشغيل — اعمل مفتاح المكتب</h2><div class="muted">المفتاح ده بيفتح اللوحة على الموبايل واللابتوب. اكتبه واحفظه.</div>'+
+    '<div class="field"><label>اسم المحامي</label><input id="f-lawyer" type="text" placeholder="اسم المحامي"></div>'+
+    '<div class="field"><label>المفتاح (6 حروف أو أرقام على الأقل)</label><input id="f-key" type="text" inputmode="numeric" placeholder="مثال 741852"></div>'+
+    '<button class="btn" data-act="bootstrap">إنشاء المفتاح والدخول</button>';
+  }else{
+    h+='<h2>دخول</h2><div class="muted">اكتب مفتاح المكتب.</div>'+
+    '<div class="field"><label>المفتاح</label><input id="f-key" type="password" inputmode="numeric"></div>'+
+    '<button class="btn" data-act="login">دخول</button>';
+  }
+  if(S.msg)h+='<p class="muted" style="margin:10px 0 0">'+esc(S.msg)+'</p>';
+  h+='</div><div class="card muted center" style="font-size:12.5px">العملاء بيشوفوا أرقام بس. الأسماء والأرقام تظهر هنا فقط.</div>';
+  return h;
+}
+function viewPanel(){
+  var h=topbar('');
+  h+='<div class="tabs"><button class="'+(S.tab==='list'?'on':'')+'" data-act="tab" data-tab="list">المواعيد</button>'+
+     '<button class="'+(S.tab==='req'?'on':'')+'" data-act="tab" data-tab="req">الطلبات</button>'+
+     '<button class="'+(S.tab==='set'?'on':'')+'" data-act="tab" data-tab="set">الإعدادات</button></div>';
+  if(S.tab==='list')h+=viewList();
+  else if(S.tab==='req')h+=viewReqs();
+  else h+=viewSet();
+  h+='<div class="bottombar"><div class="inner">'+
+     '<button class="'+(S.tab==='list'?'on':'')+'" data-act="tab" data-tab="list">'+icon('cal')+'<span>المواعيد</span></button>'+
+     '<button class="'+(S.tab==='req'?'on':'')+'" data-act="tab" data-tab="req">'+icon('req')+'<span>الطلبات</span></button>'+
+     '<button class="'+(S.tab==='set'?'on':'')+'" data-act="tab" data-tab="set">'+icon('set')+'<span>الإعدادات</span></button>'+
+     '</div></div>';
+  return h;
+}
+function viewList(){
+  var t=today(),chips='';
+  for(var i=-1;i<10;i++){var d=add(t,i);if(!isOpen(d))continue;
+    chips+='<button class="chip'+(d===S.day?' on':'')+'" data-act="day" data-day="'+d+'"><b>'+(i===0?'النهاردة':i===1?'بكرة':dl(d))+'</b><span>'+dn(d)+'</span></button>';}
+  var h='<div class="card"><div class="chips">'+chips+'</div>';
+  if(!S.rows){h+='<div class="skel" style="width:90%"></div><div class="skel" style="width:65%"></div>';}
+  else if(!S.rows.length){h+='<div class="empty">مفيش مواعيد في اليوم ده</div>';}
+  else{
+    var live=0;for(var j=0;j<S.rows.length;j++){if(S.rows[j].status==='booked'||S.rows[j].status==='started')live++;}
+    h+='<div class="muted" style="margin-bottom:4px">'+live+' لسه جاي · '+S.rows.length+' إجمالي</div>';
+    for(var k=0;k<S.rows.length;k++){var r=S.rows[k];
+      h+='<div class="row"><div class="num">'+(r.position||'—')+'</div><div class="info"><b>'+esc(r.name||'—')+'</b>'+
+      '<span>'+tstr(r.slot)+(r.service?' · '+esc(r.service):'')+' · '+esc(r.phone||'')+' · <span class="badge '+esc(r.status)+'">'+esc(ST[r.status]||r.status)+'</span></span>'+histLine(r.phone)+'</div><div class="acts">';
+      if(r.status==='booked')h+='<button class="mini go" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
+      else if(r.status==='started')h+='<button class="mini done" data-act="act" data-id="'+r.id+'" data-do="done">خلص</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
+      else if(r.status==='no_show')h+='<button class="mini" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button>';
+      h+='</div></div>';
+    }
+  }
+  h+='</div><div class="card muted center" style="font-size:12px">الصفحة بتحدّث نفسها كل 20 ثانية.</div>';
+  return h;
+}
+function viewReqs(){
+  var h='<div class="card">';
+  if(!S.reqs){h+='<div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>';}
+  else if(!S.reqs.length){h+='<div class="empty">مفيش طلبات استشارة</div>';}
+  else{
+    for(var i=0;i<S.reqs.length;i++){var r=S.reqs[i];
+      var b=r.status==='new'?'جديد':r.status==='converted'?'اتحول لموعد':'تم';
+      h+='<div class="row"><div class="info"><b>'+esc(r.name)+' · '+esc(r.case_type)+' · '+b+'</b>'+
+      '<span>'+esc(r.phone)+' · '+esc(r.when)+'</span>'+histLine(r.phone)+
+      '<div class="muted" style="margin-top:5px;white-space:pre-wrap">'+esc(r.details)+'</div>'+
+      (r.appointment?'<div class="muted" style="margin-top:4px">موعد: '+dl(r.appointment.day)+' '+dn(r.appointment.day)+' · '+tstr(r.appointment.slot)+'</div>':'')+
+      '</div><div class="acts">';
+      if(r.status!=='converted')h+='<button class="mini go" data-act="conv" data-id="'+r.id+'">حوّله لموعد</button>';
+      if(r.status==='new')h+='<button class="mini" data-act="reqact" data-id="'+r.id+'" data-do="handled">تم</button>';
+      if(r.status==='handled')h+='<button class="mini" data-act="reqact" data-id="'+r.id+'" data-do="reopen">إرجاع</button>';
+      h+='</div></div>';
+      if(S.conv===r.id)h+=picker();
+    }
+  }
+  h+='</div>';
+  return h;
+}
+function picker(){
+  var t=today(),chips='';
+  for(var i=0;i<10;i++){var d=add(t,i);if(!isOpen(d))continue;
+    chips+='<button class="chip'+(d===S.cday?' on':'')+'" data-act="cday" data-day="'+d+'"><b>'+(i===0?'النهاردة':dl(d))+'</b><span>'+dn(d)+'</span></button>';}
+  var h='<div style="background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px;margin:6px 0;width:100%">'+
+  '<div class="muted" style="margin-bottom:6px">اختار اليوم والميعاد</div><div class="chips">'+chips+'</div>';
+  if(!S.cslots)h+='<div class="skel" style="width:70%"></div>';
+  else{
+    var free=S.cslots.slots.filter(function(s){return s.state==='free';});
+    if(!free.length)h+='<div class="muted">مفيش مواعيد فاضية في اليوم ده</div>';
+    else for(var j=0;j<free.length;j++){h+='<button class="mini" style="margin:4px" data-act="cslot" data-slot="'+free[j].slot+'">'+tstr(free[j].slot)+'</button>';}
+  }
+  return h+'</div>';
+}
+function viewSet(){
+  var st=S.settings||{};
+  var f=function(k,label,type){return '<div class="field"><label>'+label+'</label><input id="s-'+k+'" type="'+(type||'text')+'" value="'+esc(st[k]==null?'':st[k])+'"></div>';};
+  var h='<div class="card"><h2>بيانات المكتب</h2>'+
+  f('office_name','اسم المكتب')+f('lawyer_name','اسم المحامي')+f('speciality','التخصص')+
+  f('phone','رقم المكتب','tel')+f('address','العنوان')+f('notice','رسالة للعملاء')+
+  '<div class="field"><label>الخبرة (تظهر في «عن المكتب»)</label><textarea id="s-experience" rows="2" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:inherit;font-size:15px;background:var(--card2);color:var(--ink)">'+esc(st.experience||'')+'</textarea></div>'+
+  '<div class="field"><label>عن المكتب</label><input id="s-about" type="text" value="'+esc(st.about||'')+'"></div></div>';
+  h+='<div class="card"><h2>المواعيد</h2><div class="two">'+
+  f('slot_minutes','مدة الميعاد (دقيقة)','tel')+f('max_days','الحجز لأيام قدام','tel')+'</div>'+
+  '<div class="two"><div class="field"><label>بداية اليوم (ساعة)</label><input id="s-ws" type="tel" value="'+esc(Math.floor((+st.work_start||600)/60))+'"></div>'+
+  '<div class="field"><label>نهاية اليوم (ساعة)</label><input id="s-we" type="tel" value="'+esc(Math.floor((+st.work_end||1080)/60))+'"></div></div>'+
+  '<div class="field"><label>الخدمات ومدتها (اسم|دقيقة، مفصولة بفاصلة)</label><input id="s-services" type="text" value="'+esc(st.services||'استشارة|30,مراجعة مستندات|45,مكالمة|15')+'"></div>'+
+  '<div class="field"><label>أيام العمل</label><div class="chips" style="flex-wrap:wrap">';
+  var od=wdays();
+  for(var i=0;i<7;i++){h+='<button class="chip'+(od.indexOf(String(i))>=0?' on':'')+'" data-act="wd" data-d="'+i+'"><b>'+DAYS[i]+'</b></button>';}
+  h+='</div></div>'+
+  '<button class="btn ghost" data-act="qopen">'+(st.queue_open==='0'?'الحجز متوقف — دوس للفتح':'الحجز شغال — دوس للإيقاف')+'</button>'+
+  '<button class="btn" data-act="save">حفظ</button></div>';
+  return h;
+}
+
+function loadPub(cb){api('law_public',{},function(e,d){if(d)S.pub=d;if(cb)cb();});}
+function loadDay(){
+  if(!S.token)return;
+  if(!S.day)S.day=today();
+  api('law_staff_day',{p_token:S.token,p_day:S.day},function(e,d){
+    if(d&&d.ok){S.rows=d.rows||[];loadHist();}
+    else if(d&&!d.ok){S.token='';store('law_token','');toast(d.error||'الجلسة انتهت',true);}
+    render();
+  });
+  api('law_staff_settings',{p_token:S.token},function(e,d){if(d&&d.ok){S.settings=d.settings;render();}});
+}
+function histLine(phone){
+  var h=S.hist[String(phone||'')];
+  if(!h||!h.ok)return '';
+  if(!h.count&&!h.no_shows)return '<div class="muted" style="font-size:12px;margin-top:4px">أول مرة</div>';
+  var t='زيارات: '+h.count;
+  if(h.no_shows)t+=' · ماجاش: '+h.no_shows;
+  if(h.last)t+=' · آخر: '+h.last.slice(8,10)+'/'+h.last.slice(5,7);
+  return '<div class="muted" style="font-size:12px;margin-top:4px">'+esc(t)+'</div>';
+}
+function loadHist(){
+  if(!S.token||!S.rows)return;
+  var seen={},n=0;
+  for(var i=0;i<S.rows.length&&n<12;i++){
+    var ph=String(S.rows[i].phone||'');
+    if(!ph||seen[ph]||S.hist[ph])continue;
+    seen[ph]=1;n++;
+    (function(p){
+      api('law_staff_history',{p_token:S.token,p_phone:p},function(e,d){
+        if(d&&d.ok){S.hist[p]=d;render();}
+      });
+    })(ph);
+  }
+}
+function loadHistReqs(){
+  if(!S.token||!S.reqs)return;
+  var seen={},n=0;
+  for(var i=0;i<S.reqs.length&&n<12;i++){
+    var ph=String(S.reqs[i].phone||'');
+    if(!ph||seen[ph]||S.hist[ph])continue;
+    seen[ph]=1;n++;
+    (function(p){
+      api('law_staff_history',{p_token:S.token,p_phone:p},function(e,d){
+        if(d&&d.ok){S.hist[p]=d;render();}
+      });
+    })(ph);
+  }
+}
+function loadReqs(){
+  if(!S.token)return;
+  api('law_staff_requests',{p_token:S.token},function(e,d){
+    if(d&&d.ok){S.reqs=d.rows||[];loadHistReqs();}
+    render();
+  });
+}
+function boot(){
+  S.token=store('law_token')||'';
+  render();
+  loadPub(function(){
+    if(S.token){if(!S.day)S.day=today();loadDay();loadReqs();}
+    else api('law_staff_exists',{},function(e,d){if(d)S.exists=!!d.exists;render();});
+  });
+  if(S.timer)clearInterval(S.timer);
+  S.timer=setInterval(function(){
+    if(!S.token)return;
+    if(S.tab==='list')loadDay();
+    else if(S.tab==='req')loadReqs();
+  },20000);
+}
+
+document.addEventListener('click',function(ev){
+  var el=ev.target;
+  while(el&&el!==document.body&&!(el.getAttribute&&el.getAttribute('data-act')))el=el.parentNode;
+  if(!el||!el.getAttribute)return;
+  var act=el.getAttribute('data-act');
+  if(!act)return;
+  if(act==='tab'){S.tab=el.getAttribute('data-tab');S.conv=0;render();if(S.tab==='req')loadReqs();}
+  else if(act==='day'){S.day=el.getAttribute('data-day');S.rows=null;render();loadDay();}
+  else if(act==='act'){
+    api('law_staff_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:el.getAttribute('data-do')},function(e,d){
+      if(d&&d.ok){toast('تم');loadDay();}else toast((d&&d.error)||'مش اتعمل',true);
+    });
+  }
+  else if(act==='conv'){
+    S.conv=+el.getAttribute('data-id');S.cday=today();S.cslots=null;render();
+    api('law_slots',{p_day:S.cday},function(e,d){if(d)S.cslots=d;render();});
+  }
+  else if(act==='cday'){
+    S.cday=el.getAttribute('data-day');S.cslots=null;render();
+    api('law_slots',{p_day:S.cday},function(e,d){if(d)S.cslots=d;render();});
+  }
+  else if(act==='cslot'){
+    var slot=+el.getAttribute('data-slot');
+    api('law_staff_request_action',{p_token:S.token,p_id:S.conv,p_action:'convert',p_day:S.cday,p_slot:slot},function(e,d){
+      if(d&&d.ok){toast('اتحول لموعد '+tstr(slot));S.conv=0;S.cslots=null;loadReqs();loadDay();}
+      else toast((d&&d.error)||'مش اتحول',true);
+    });
+  }
+  else if(act==='reqact'){
+    api('law_staff_request_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:el.getAttribute('data-do')},function(e,d){
+      if(d&&d.ok){toast('تم');loadReqs();}else toast((d&&d.error)||'مش اتعمل',true);
+    });
+  }
+  else if(act==='login'||act==='bootstrap'){
+    var k=(document.getElementById('f-key')||{}).value||'';
+    if(k.length<6){toast('المفتاح لازم 6 حروف أو أرقام',true);return;}
+    var go=function(){
+      api('law_staff_login',{p_key:k},function(e,d){
+        if(d&&d.ok){S.token=d.token;store('law_token',d.token);S.msg='';toast('أهلًا');if(!S.day)S.day=today();loadDay();loadReqs();}
+        else{S.msg=(d&&d.error)||'مفتاح غلط';render();toast(S.msg,true);}
+      });
+    };
+    if(act==='login')go();
+    else{
+      var nm=(document.getElementById('f-lawyer')||{}).value||'';
+      api('law_staff_bootstrap',{p_key:k,p_name:nm},function(e,d){
+        if(d&&d.ok)go();else{S.msg=(d&&d.error)||'مش اتعمل';render();toast(S.msg,true);}
+      });
+    }
+  }
+  else if(act==='wd'){
+    var dd=el.getAttribute('data-d'),cur=wdays().slice(),ix=cur.indexOf(dd);
+    if(ix>=0)cur.splice(ix,1);else cur.push(dd);
+    api('law_staff_set',{p_token:S.token,p_key:'work_days',p_value:cur.join(',')},function(){loadDay();});
+  }
+  else if(act==='qopen'){
+    var v=(S.settings&&S.settings.queue_open)==='0'?'1':'0';
+    api('law_staff_set',{p_token:S.token,p_key:'queue_open',p_value:v},function(){loadDay();});
+  }
+  else if(act==='save'){
+    var keys=['office_name','lawyer_name','speciality','phone','address','notice','experience','about','slot_minutes','max_days','services'];
+    var jobs=[],i2;
+    for(i2=0;i2<keys.length;i2++){var elx=document.getElementById('s-'+keys[i2]);if(elx)jobs.push([keys[i2],elx.value]);}
+    var ws=document.getElementById('s-ws'),we=document.getElementById('s-we');
+    if(ws)jobs.push(['work_start',String(Math.max(0,Math.min(23,+ws.value||0))*60)]);
+    if(we)jobs.push(['work_end',String(Math.max(1,Math.min(24,+we.value||0))*60)]);
+    var n=0;
+    (function next(){
+      if(n>=jobs.length){toast('اتحفظ');loadPub(function(){loadDay();});return;}
+      var j=jobs[n++];
+      api('law_staff_set',{p_token:S.token,p_key:j[0],p_value:j[1]},function(e,d){if(d&&!d.ok){toast(d.error||'مش اتحفظ',true);return;}next();});
+    })();
+  }
+  else if(act==='logout'){
+    api('law_staff_logout',{p_token:S.token},function(){S.token='';store('law_token','');S.rows=null;S.reqs=null;S.settings=null;render();toast('خرجت');});
+  }
+});
+
+boot();
+</script>
+</body>
+</html>
