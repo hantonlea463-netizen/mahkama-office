@@ -196,6 +196,7 @@ function viewReqs(){
       if(r.status!=='converted')h+='<button class="mini go" data-act="conv" data-id="'+r.id+'">حوّله لموعد</button>';
       if(r.status==='new')h+='<button class="mini" data-act="reqact" data-id="'+r.id+'" data-do="handled">تم</button>';
       if(r.status==='handled')h+='<button class="mini" data-act="reqact" data-id="'+r.id+'" data-do="reopen">إرجاع</button>';
+      h+='<button class="mini no" data-act="reqdel" data-id="'+r.id+'">حذف</button>';
       h+='</div></div>';
       if(S.conv===r.id)h+=picker();
     }
@@ -336,6 +337,13 @@ document.addEventListener('click',function(ev){
       if(d&&d.ok){toast('اتحول لموعد '+tstr(slot));S.conv=0;S.cslots=null;loadReqs();loadDay();}
       else toast((d&&d.error)||'مش اتحول',true);
     });
+  }
+  else if(act==='reqdel'){
+    if(confirm('تحذف الطلب ده نهائي؟')){
+      api('law_staff_request_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:'delete'},function(e,d){
+        if(d&&d.ok){toast('اتحذف');loadReqs();}else toast((d&&d.error)||'مش اتحذف',true);
+      });
+    }
   }
   else if(act==='reqact'){
     api('law_staff_request_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:el.getAttribute('data-do')},function(e,d){
