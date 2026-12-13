@@ -64,6 +64,8 @@ html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .two{display:flex;gap:10px}
 .two .field{flex:1}
+
+.code { font-variant-numeric: tabular-nums; color: var(--gold-2); font-weight: 700; letter-spacing: 1px; }
 </style>
 </head>
 <body>
@@ -171,7 +173,7 @@ function viewList(){
     h+='<div class="muted" style="margin-bottom:4px">'+live+' لسه جاي · '+S.rows.length+' إجمالي</div>';
     for(var k=0;k<S.rows.length;k++){var r=S.rows[k];
       h+='<div class="row"><div class="num">'+(r.position||'—')+'</div><div class="info"><b>'+esc(r.name||'—')+'</b>'+
-      '<span>'+tstr(r.slot)+(r.service?' · '+esc(r.service):'')+' · '+esc(r.phone||'')+' · <span class="badge '+esc(r.status)+'">'+esc(ST[r.status]||r.status)+'</span></span>'+histLine(r.phone)+'</div><div class="acts">';
+      '<span>'+tstr(r.slot)+(r.service?' · '+esc(r.service):'')+' · '+esc(r.phone||'')+' · <span class="badge '+esc(r.status)+'">'+esc(ST[r.status]||r.status)+'</span>'+(r.code?' · <span class="code">كود '+esc(r.code)+'</span>':'')+'</span>'+histLine(r.phone)+'</div><div class="acts">';
       if(r.status==='booked')h+='<button class="mini go" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
       else if(r.status==='started')h+='<button class="mini done" data-act="act" data-id="'+r.id+'" data-do="done">خلص</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
       else if(r.status==='no_show')h+='<button class="mini" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button>';
