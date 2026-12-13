@@ -51,6 +51,9 @@ html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family
 .badge.started{color:var(--ok);border-color:rgba(55,192,139,.4)}
 .badge.booked{color:var(--warn);border-color:rgba(201,162,39,.4)}
 .badge.no_show,.badge.cancelled{color:var(--bad);border-color:rgba(239,107,95,.35)}
+.badge.test{color:#2b1f00;background:#f5c451;border-color:#d9a92f}
+.tmbanner{background:#fdf3da;color:#221c10;border:1px solid #d9a92f;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:13.5px}
+.tmbanner b{color:#221c10}
 .empty{text-align:center;padding:24px 8px;color:var(--ink2);font-size:14px}
 .bottombar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--page) 55%,rgba(0,0,0,0))}
 .bottombar .inner{max-width:612px;margin:0 auto;display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px;box-shadow:var(--shadow)}
@@ -163,14 +166,15 @@ function viewList(){
   var t=today(),chips='';
   for(var i=-1;i<10;i++){var d=add(t,i);if(!isOpen(d))continue;
     chips+='<button class="chip'+(d===S.day?' on':'')+'" data-act="day" data-day="'+d+'"><b>'+(i===0?'النهاردة':i===1?'بكرة':dl(d))+'</b><span>'+dn(d)+'</span></button>';}
-  var h='<div class="card"><div class="chips">'+chips+'</div>';
+  var tm=(S.settings&&S.settings.test_mode)||(S.pub&&S.pub.settings&&S.pub.settings.test_mode);
+  var h=(tm==='1'?'<div class="tmbanner"><b>وضع الاختبار شغال</b> — الصفوف المتعلّمة «تجريبي» مش من الشغل الحقيقي.</div>':'')+'<div class="card"><div class="chips">'+chips+'</div>';
   if(!S.rows){h+='<div class="skel" style="width:90%"></div><div class="skel" style="width:65%"></div>';}
   else if(!S.rows.length){h+='<div class="empty">مفيش مواعيد في اليوم ده</div>';}
   else{
     var live=0;for(var j=0;j<S.rows.length;j++){if(S.rows[j].status==='booked'||S.rows[j].status==='started')live++;}
     h+='<div class="muted" style="margin-bottom:4px">'+live+' لسه جاي · '+S.rows.length+' إجمالي</div>';
     for(var k=0;k<S.rows.length;k++){var r=S.rows[k];
-      h+='<div class="row"><div class="num">'+(r.position||'—')+'</div><div class="info"><b>'+esc(r.name||'—')+'</b>'+
+      h+='<div class="row"><div class="num">'+(r.position||'—')+'</div><div class="info"><b>'+esc(r.name||'—')+(r.test?' <span class="badge test">تجريبي</span>':'')+'</b>'+
       '<span>'+tstr(r.slot)+(r.service?' · '+esc(r.service):'')+' · '+esc(r.phone||'')+' · <span class="badge '+esc(r.status)+'">'+esc(ST[r.status]||r.status)+'</span>'+'</span>'+histLine(r.phone)+'</div><div class="acts">';
       if(r.status==='booked')h+='<button class="mini go" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
       else if(r.status==='started')h+='<button class="mini done" data-act="act" data-id="'+r.id+'" data-do="done">خلص</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
@@ -238,7 +242,11 @@ function viewSet(){
   for(var i=0;i<7;i++){h+='<button class="chip'+(od.indexOf(String(i))>=0?' on':'')+'" data-act="wd" data-d="'+i+'"><b>'+DAYS[i]+'</b></button>';}
   h+='</div></div>'+
   '<button class="btn ghost" data-act="qopen">'+(st.queue_open==='0'?'الحجز متوقف — دوس للفتح':'الحجز شغال — دوس للإيقاف')+'</button>'+
-  '<button class="btn" data-act="save">حفظ</button></div>';
+  '<button class="btn" data-act="save">حفظ</button></div>'+
+  '<div class="card"><h2>وضع الاختبار</h2>'+
+  '<div class="muted" style="margin-bottom:8px">لما تشغله، كل حجز وطلب بيعمله العميل بيتسجل تجريبي وبينفصل عن الشغل الحقيقي: مبيظهرش في الطابور ولا الأرقام ولا السجل ولا النسخة الاحتياطية. اقفله ترجع الدنيا زي ما كانت.</div>'+
+  '<button class="btn '+(st.test_mode==='1'?'danger':'ghost')+'" data-act="testmode">'+(st.test_mode==='1'?'وضع الاختبار شغال — دوس للقفل':'وضع الاختبار مقفول — دوس للفتح')+'</button>'+
+  '<button class="btn ghost" data-act="cleartest">امسح بيانات الاختبار</button></div>';
   return h;
 }
 
@@ -338,6 +346,20 @@ document.addEventListener('click',function(ev){
     api('law_staff_request_action',{p_token:S.token,p_id:S.conv,p_action:'convert',p_day:S.cday,p_slot:slot},function(e,d){
       if(d&&d.ok){toast('اتحول لموعد '+tstr(slot));S.conv=0;S.cslots=null;loadReqs();loadDay();}
       else toast((d&&d.error)||'مش اتحول',true);
+    });
+  }
+  else if(act==='testmode'){
+    var tv=(S.settings&&S.settings.test_mode)==='1'?'0':'1';
+    api('law_staff_set',{p_token:S.token,p_key:'test_mode',p_value:tv},function(e,d){
+      if(d&&d.ok){toast(tv==='1'?'وضع الاختبار شغال':'وضع الاختبار اتقفل');S.rows=null;loadPub(function(){loadDay();});}
+      else toast((d&&d.error)||'مش اتعمل',true);
+    });
+  }
+  else if(act==='cleartest'){
+    if(!confirm('هتمسح كل بيانات الاختبار (الحجوزات والطلبات التجريبية). متأكد؟'))return;
+    api('law_staff_clear_test',{p_token:S.token},function(e,d){
+      if(d&&d.ok){toast('اتمسح: '+d.appointments+' حجز و '+d.requests+' طلب');S.rows=null;loadDay();}
+      else toast((d&&d.error)||'مش اتمسح',true);
     });
   }
   else if(act==='reqdel'){
