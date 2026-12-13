@@ -196,6 +196,7 @@ function viewReqs(){
       if(r.status!=='converted')h+='<button class="mini go" data-act="conv" data-id="'+r.id+'">حوّله لموعد</button>';
       if(r.status==='new')h+='<button class="mini" data-act="reqact" data-id="'+r.id+'" data-do="handled">تم</button>';
       if(r.status==='handled')h+='<button class="mini" data-act="reqact" data-id="'+r.id+'" data-do="reopen">إرجاع</button>';
+      h+='<button class="mini no" data-act="reqdel" data-id="'+r.id+'">حذف</button>';
       h+='</div></div>';
       if(S.conv===r.id)h+=picker();
     }
@@ -227,8 +228,10 @@ function viewSet(){
   '<div class="field"><label>عن المكتب</label><input id="s-about" type="text" value="'+esc(st.about||'')+'"></div></div>';
   h+='<div class="card"><h2>المواعيد</h2><div class="two">'+
   f('slot_minutes','مدة الميعاد (دقيقة)','tel')+f('max_days','الحجز لأيام قدام','tel')+'</div>'+
-  '<div class="two"><div class="field"><label>بداية اليوم (ساعة)</label><input id="s-ws" type="tel" value="'+esc(Math.floor((+st.work_start||600)/60))+'"></div>'+
-  '<div class="field"><label>نهاية اليوم (ساعة)</label><input id="s-we" type="tel" value="'+esc(Math.floor((+st.work_end||1080)/60))+'"></div></div>'+
+  '<div class="two"><div class="field"><label>الفترة الأولى — من (ساعة)</label><input id="s-ws" type="tel" value="'+esc(Math.floor((+st.work_start||540)/60))+'"></div>'+
+  '<div class="field"><label>الفترة الأولى — لـ (ساعة)</label><input id="s-we" type="tel" value="'+esc(Math.floor((+st.work_end||780)/60))+'"></div></div>'+
+  '<div class="two"><div class="field"><label>الفترة الثانية — من (ساعة، سيبها فاضية لو مفيش)</label><input id="s-ws2" type="tel" value="'+esc((+st.work_start2>0)?Math.floor(+st.work_start2/60):'')+'"></div>'+
+  '<div class="field"><label>الفترة الثانية — لـ (ساعة)</label><input id="s-we2" type="tel" value="'+esc((+st.work_end2>0)?Math.floor(+st.work_end2/60):'')+'"></div></div>'+
   '<div class="field"><label>الخدمات ومدتها (اسم|دقيقة، مفصولة بفاصلة)</label><input id="s-services" type="text" value="'+esc(st.services||'استشارة|30,مراجعة مستندات|45,مكالمة|15')+'"></div>'+
   '<div class="field"><label>أيام العمل</label><div class="chips" style="flex-wrap:wrap">';
   var od=wdays();
@@ -337,6 +340,13 @@ document.addEventListener('click',function(ev){
       else toast((d&&d.error)||'مش اتحول',true);
     });
   }
+  else if(act==='reqdel'){
+    if(confirm('تحذف الطلب ده نهائي؟')){
+      api('law_staff_request_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:'delete'},function(e,d){
+        if(d&&d.ok){toast('اتحذف');loadReqs();}else toast((d&&d.error)||'مش اتحذف',true);
+      });
+    }
+  }
   else if(act==='reqact'){
     api('law_staff_request_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:el.getAttribute('data-do')},function(e,d){
       if(d&&d.ok){toast('تم');loadReqs();}else toast((d&&d.error)||'مش اتعمل',true);
@@ -375,6 +385,12 @@ document.addEventListener('click',function(ev){
     var ws=document.getElementById('s-ws'),we=document.getElementById('s-we');
     if(ws)jobs.push(['work_start',String(Math.max(0,Math.min(23,+ws.value||0))*60)]);
     if(we)jobs.push(['work_end',String(Math.max(1,Math.min(24,+we.value||0))*60)]);
+    var ws2=document.getElementById('s-ws2'),we2=document.getElementById('s-we2');
+    if(ws2&&we2){
+      var a2=String(ws2.value).trim(), b2=String(we2.value).trim();
+      jobs.push(['work_start2', a2===''?'0':String(Math.max(0,Math.min(23,+a2||0))*60)]);
+      jobs.push(['work_end2', b2===''?'0':String(Math.max(1,Math.min(24,+b2||0))*60)]);
+    }
     var n=0;
     (function next(){
       if(n>=jobs.length){toast('اتحفظ');loadPub(function(){loadDay();});return;}
