@@ -75,7 +75,7 @@ var API='https://fqbpzdgrcgoyxboxhtgc.supabase.co/rest/v1/rpc/';
 var KEY='sb_publishable_n8pU9hC6WSdpF7kr_c6mHw_Fh2TjWVV';
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var ST={booked:'مستني',started:'داخل',done:'خلص',no_show:'ماجاش',cancelled:'ملغي'};
-var S={token:'',tab:'list',day:'',rows:null,reqs:null,settings:null,pub:null,exists:null,conv:0,cday:'',cslots:null,msg:'',timer:null,hist:{},err:{}};
+var S={token:'',tab:'list',day:'',rows:null,reqs:null,settings:null,pub:null,exists:null,conv:0,cday:'',cslots:null,msg:'',timer:null,hist:{},err:{},del:0};
 
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function p2(n){return n<10?'0'+n:''+n;}
@@ -178,7 +178,9 @@ function viewList(){
       if(r.status==='booked')h+='<button class="mini go" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
       else if(r.status==='started')h+='<button class="mini done" data-act="act" data-id="'+r.id+'" data-do="done">خلص</button><button class="mini no" data-act="act" data-id="'+r.id+'" data-do="no_show">ماجاش</button>';
       else if(r.status==='no_show')h+='<button class="mini" data-act="act" data-id="'+r.id+'" data-do="start">بدأ</button>';
+      h+='<button class="mini no" data-act="delrow" data-id="'+r.id+'">حذف</button>';
       h+='</div></div>';
+      if(S.del===r.id)h+=delConfirm(r);
     }
   }
   h+='</div><div class="card muted center" style="font-size:12px">الصفحة بتحدّث نفسها كل 20 ثانية.</div>';
@@ -207,6 +209,12 @@ function viewReqs(){
   }
   h+='</div>';
   return h;
+}
+function delConfirm(r){
+  return '<div style="background:var(--card2);border:1px solid rgba(239,107,95,.45);border-radius:16px;padding:12px;margin:6px 0;width:100%">'+
+  '<div style="font-size:14px;margin-bottom:10px">متأكد إنك عايز تحذف حجز '+esc(r.name||'—')+'؟</div>'+
+  '<div style="display:flex;gap:8px"><button class="mini no" data-act="delyes" data-id="'+r.id+'">نعم، احذف</button>'+
+  '<button class="mini" data-act="delno" data-id="'+r.id+'">إلغاء</button></div></div>';
 }
 function picker(){
   var t=today(),chips='';
@@ -337,14 +345,24 @@ document.addEventListener('click',function(ev){
   if(!el||!el.getAttribute)return;
   var act=el.getAttribute('data-act');
   if(!act)return;
-  if(act==='tab'){S.tab=el.getAttribute('data-tab');S.conv=0;render();if(S.tab==='req')loadReqs();else if(S.tab==='set'&&!S.settings)loadSettings();}
+  if(act==='tab'){S.tab=el.getAttribute('data-tab');S.conv=0;S.del=0;render();if(S.tab==='req')loadReqs();else if(S.tab==='set'&&!S.settings)loadSettings();}
   else if(act==='retry'){
     var w=el.getAttribute('data-what');
     if(w==='day'){S.err.day='';S.rows=null;render();loadDay();}
     else if(w==='req'){S.err.reqs='';S.reqs=null;render();loadReqs();}
     else if(w==='set'){S.err.set='';render();loadSettings();}
   }
-  else if(act==='day'){S.day=el.getAttribute('data-day');S.rows=null;render();loadDay();}
+  else if(act==='day'){S.day=el.getAttribute('data-day');S.rows=null;S.del=0;render();loadDay();}
+  else if(act==='delrow'){S.del=+el.getAttribute('data-id');render();}
+  else if(act==='delno'){S.del=0;render();}
+  else if(act==='delyes'){
+    var did=+el.getAttribute('data-id');
+    api('law_staff_delete',{p_token:S.token,p_id:did},function(e,d){
+      if(d&&d.ok){toast('اتحذف');S.del=0;loadDay();}
+      else if(d&&!d.ok){toast(d.error||'مش اتحذف',true);}
+      else{toast('مش قادر أمسح، اتأكد من النت',true);}
+    });
+  }
   else if(act==='act'){
     api('law_staff_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:el.getAttribute('data-do')},function(e,d){
       if(d&&d.ok){toast('تم');loadDay();}else toast((d&&d.error)||'مش اتعمل',true);
