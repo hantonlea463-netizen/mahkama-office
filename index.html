@@ -75,7 +75,7 @@ var API='https://fqbpzdgrcgoyxboxhtgc.supabase.co/rest/v1/rpc/';
 var KEY='sb_publishable_n8pU9hC6WSdpF7kr_c6mHw_Fh2TjWVV';
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var ST={booked:'مستني',started:'داخل',done:'خلص',no_show:'ماجاش',cancelled:'ملغي'};
-var S={token:'',tab:'list',day:'',rows:null,reqs:null,settings:null,pub:null,exists:null,conv:0,cday:'',cslots:null,msg:'',timer:null,hist:{}};
+var S={token:'',tab:'list',day:'',rows:null,reqs:null,settings:null,pub:null,exists:null,conv:0,cday:'',cslots:null,msg:'',timer:null,hist:{},err:{}};
 
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function p2(n){return n<10?'0'+n:''+n;}
@@ -90,6 +90,7 @@ function wdays(){return String((S.settings&&S.settings.work_days)||(S.pub&&S.pub
 function isOpen(s){return wdays().indexOf(String(pi(s).getDay()))>=0;}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return v;}catch(e){return null;}}
 function toast(m,bad){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.className='toast show'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast';},3000);}
+function errBox(what,txt){return '<div class="empty">'+esc(txt)+'<div style="margin-top:12px"><button class="btn ghost" data-act="retry" data-what="'+esc(what)+'">حاول تاني</button></div></div>';}
 function api(fn,body,cb){
   var x=new XMLHttpRequest();
   x.open('POST',API+fn,true);
@@ -165,7 +166,8 @@ function viewList(){
   for(var i=-1;i<10;i++){var d=add(t,i);if(!isOpen(d))continue;
     chips+='<button class="chip'+(d===S.day?' on':'')+'" data-act="day" data-day="'+d+'"><b>'+(i===0?'النهاردة':i===1?'بكرة':dl(d))+'</b><span>'+dn(d)+'</span></button>';}
   var h='<div class="card"><div class="chips">'+chips+'</div>';
-  if(!S.rows){h+='<div class="skel" style="width:90%"></div><div class="skel" style="width:65%"></div>';}
+  if(S.err.day){h+=errBox('day','مش قادر أجيب مواعيد اليوم. اتأكد من النت وحاول تاني.');}
+  else if(!S.rows){h+='<div class="skel" style="width:90%"></div><div class="skel" style="width:65%"></div>';}
   else if(!S.rows.length){h+='<div class="empty">مفيش مواعيد في اليوم ده</div>';}
   else{
     var live=0;for(var j=0;j<S.rows.length;j++){if(S.rows[j].status==='booked'||S.rows[j].status==='started')live++;}
@@ -184,7 +186,8 @@ function viewList(){
 }
 function viewReqs(){
   var h='<div class="card">';
-  if(!S.reqs){h+='<div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>';}
+  if(S.err.reqs){h+=errBox('req','مش قادر أجيب الطلبات. اتأكد من النت وحاول تاني.');}
+  else if(!S.reqs){h+='<div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>';}
   else if(!S.reqs.length){h+='<div class="empty">مفيش طلبات استشارة</div>';}
   else{
     for(var i=0;i<S.reqs.length;i++){var r=S.reqs[i];
@@ -220,6 +223,9 @@ function picker(){
   return h+'</div>';
 }
 function viewSet(){
+  if(!S.settings){
+    return '<div class="card">'+(S.err.set?errBox('set','مش قادر أجيب الإعدادات. اتأكد من النت وحاول تاني.'):'<div class="skel" style="width:85%"></div><div class="skel" style="width:60%"></div>')+'</div>';
+  }
   var st=S.settings||{};
   var f=function(k,label,type){return '<div class="field"><label>'+label+'</label><input id="s-'+k+'" type="'+(type||'text')+'" value="'+esc(st[k]==null?'':st[k])+'"></div>';};
   var h='<div class="card"><h2>بيانات المكتب</h2>'+
@@ -248,11 +254,21 @@ function loadDay(){
   if(!S.token)return;
   if(!S.day)S.day=today();
   api('law_staff_day',{p_token:S.token,p_day:S.day},function(e,d){
-    if(d&&d.ok){S.rows=d.rows||[];loadHist();}
+    if(d&&d.ok){S.rows=d.rows||[];S.err.day='';loadHist();}
     else if(d&&!d.ok){S.token='';store('law_token','');toast(d.error||'الجلسة انتهت',true);}
+    else{S.err.day='1';}
     render();
   });
-  api('law_staff_settings',{p_token:S.token},function(e,d){if(d&&d.ok){S.settings=d.settings;render();}});
+  if(!S.settings)loadSettings();
+}
+function loadSettings(){
+  if(!S.token)return;
+  api('law_staff_settings',{p_token:S.token},function(e,d){
+    if(d&&d.ok){S.settings=d.settings;S.err.set='';}
+    else if(d&&!d.ok){S.token='';store('law_token','');toast(d.error||'الجلسة انتهت',true);}
+    else{S.err.set='1';}
+    render();
+  });
 }
 function histLine(phone){
   var h=S.hist[String(phone||'')];
@@ -294,7 +310,9 @@ function loadHistReqs(){
 function loadReqs(){
   if(!S.token)return;
   api('law_staff_requests',{p_token:S.token},function(e,d){
-    if(d&&d.ok){S.reqs=d.rows||[];loadHistReqs();}
+    if(d&&d.ok){S.reqs=d.rows||[];S.err.reqs='';loadHistReqs();}
+    else if(d&&!d.ok){S.token='';store('law_token','');toast(d.error||'الجلسة انتهت',true);}
+    else{S.err.reqs='1';}
     render();
   });
 }
@@ -319,7 +337,13 @@ document.addEventListener('click',function(ev){
   if(!el||!el.getAttribute)return;
   var act=el.getAttribute('data-act');
   if(!act)return;
-  if(act==='tab'){S.tab=el.getAttribute('data-tab');S.conv=0;render();if(S.tab==='req')loadReqs();}
+  if(act==='tab'){S.tab=el.getAttribute('data-tab');S.conv=0;render();if(S.tab==='req')loadReqs();else if(S.tab==='set'&&!S.settings)loadSettings();}
+  else if(act==='retry'){
+    var w=el.getAttribute('data-what');
+    if(w==='day'){S.err.day='';S.rows=null;render();loadDay();}
+    else if(w==='req'){S.err.reqs='';S.reqs=null;render();loadReqs();}
+    else if(w==='set'){S.err.set='';render();loadSettings();}
+  }
   else if(act==='day'){S.day=el.getAttribute('data-day');S.rows=null;render();loadDay();}
   else if(act==='act'){
     api('law_staff_action',{p_token:S.token,p_id:+el.getAttribute('data-id'),p_action:el.getAttribute('data-do')},function(e,d){
@@ -394,7 +418,7 @@ document.addEventListener('click',function(ev){
     }
     var n=0;
     (function next(){
-      if(n>=jobs.length){toast('اتحفظ');loadPub(function(){loadDay();});return;}
+      if(n>=jobs.length){toast('اتحفظ');S.settings=null;loadPub(function(){loadDay();});return;}
       var j=jobs[n++];
       api('law_staff_set',{p_token:S.token,p_key:j[0],p_value:j[1]},function(e,d){if(d&&!d.ok){toast(d.error||'مش اتحفظ',true);return;}next();});
     })();
